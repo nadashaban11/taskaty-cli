@@ -73,7 +73,13 @@ program
         console.log(`task with ID: ${taskId} is removed successfully`);
          try{
                 const data = await fs.readFile(filePath, 'utf8');
-                const tasks = JSON.parse(data || '[]');const idxToBeRemoved = tasks.findIndex(task => task.id == taskId);
+                const tasks = JSON.parse(data || '[]');
+                const idxToBeRemoved = tasks.findIndex(task => task.id == taskId);
+                
+                if (idxToBeRemoved === -1) {
+                    console.log(`Task with ID ${taskId} not found!`);
+                    return;
+                }
 
                 tasks.splice(idxToBeRemoved, 1);
                 await fs.writeFile(filePath, JSON.stringify(tasks, null, 2));
@@ -93,6 +99,13 @@ program
                 const data = await fs.readFile(filePath, 'utf8');
                 const tasks = JSON.parse(data || '[]');
                 const idxToBeCompleted = tasks.findIndex(task => task.id == taskId);
+
+                
+                if (idxToBeCompleted === -1) {
+                    console.log(`Task with ID ${taskId} not found!`);
+                    return;
+                }
+
                 tasks[idxToBeCompleted].completed = true;
                 await fs.writeFile(filePath, JSON.stringify(tasks, null, 2));
                 console.log(`Task with ID ${taskId} marked as complete.`);
