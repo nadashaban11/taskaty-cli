@@ -52,11 +52,26 @@ program
     .command('list')
     .alias('l')
     .description('List all tasks')
-    .action(async () => {
+    .option('--completed', 'Show completed tasks only')
+    .option('--pending' , 'show pending tasks only')
+    .action(async (options) => {
             try{
                 const data = await fs.readFile(filePath, 'utf8');
-                const tasks = JSON.parse(data || '[]');
+                let tasks = JSON.parse(data || '[]');
+
+                if(options.completed) {
+                    tasks = tasks.filter(task => task.completed);
+                }
+
+                if(options.pending) {
+                    tasks = tasks.filter(task => !task.completed);
+                }
+
                 console.table(tasks);
+
+                if (tasks.length === 0) {
+                    console.log('No tasks found');
+                }
             } catch (error) {
                 console.error('Error listing tasks:', error);
                 process.exit();
