@@ -20,6 +20,16 @@ node index.js add
 node index.js list
 ```
 
+#### List only completed tasks
+```bash
+node index.js list --completed
+```
+
+#### List only pending tasks
+```bash
+node index.js list --pending
+```
+
 ### Remove a task
 ```bash
 node index.js remove <taskId>
@@ -29,6 +39,12 @@ node index.js remove <taskId>
 ```bash
 node index.js complete <taskId>
 ```
+
+### Clear all tasks
+```bash
+node index.js clear
+```
+
 
 ## Notes
 - Tasks are saved in the `tasks.json` file.
