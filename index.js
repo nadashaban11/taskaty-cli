@@ -4,6 +4,7 @@ import {Command} from 'commander';
 import inquirer from 'inquirer';
 
 import fs from 'fs/promises';
+import { type } from 'os';
 const filePath = './tasks.json';
 
 const program = new Command();
@@ -67,11 +68,13 @@ program
                     tasks = tasks.filter(task => !task.completed);
                 }
 
-                console.table(tasks);
-
                 if (tasks.length === 0) {
                     console.log('No tasks found');
+                    return;
                 }
+
+                console.table(tasks);
+
             } catch (error) {
                 console.error('Error listing tasks:', error);
                 process.exit();
@@ -85,7 +88,6 @@ program
     .description('Remove a task')
     .arguments('<taskId>')
     .action(async(taskId) => {
-        console.log(`task with ID: ${taskId} is removed successfully`);
          try{
                 const data = await fs.readFile(filePath, 'utf8');
                 const tasks = JSON.parse(data || '[]');
@@ -98,6 +100,9 @@ program
 
                 tasks.splice(idxToBeRemoved, 1);
                 await fs.writeFile(filePath, JSON.stringify(tasks, null, 2));
+
+                console.log(`Task with ID ${taskId} removed successfully.`);
+
             } catch (error) {
                 console.error('Error removing tasks:', error);
                 process.exit();
@@ -129,5 +134,31 @@ program
                 process.exit();
             }
         });
+
+        program
+            .command('clear')
+            .description('Clear all tasks')
+            .action(async () => {
+                
+                const {confirm} = await inquirer.prompt({
+                    type: 'confirm',
+                    name: 'confirm',
+                    message: 'Are you sure to clear all tasks?!',
+                    default: false
+                })
+
+                if (!confirm) {
+                    console.log('Clear tasks cancelled');
+                    return;
+                }
+
+                try {
+                    await fs.writeFile(filePath, JSON.stringify([], null, 2));
+                    console.log('All tasks cleared successfully.');
+                } catch (error) {
+                    console.error('Error clearing tasks:', error);
+                    process.exit();
+                }
+            });
 
 program.parse(process.argv);
